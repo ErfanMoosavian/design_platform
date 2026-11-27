@@ -1,0 +1,43 @@
+{% extends "store/base.html" %}
+{% load studio_tags %}
+
+{% block title %}آکادمی و دوره‌های آموزشی{% endblock %}
+
+{% block content %}
+<section class="px-4 md:px-6 pt-10 pb-16">
+    <div class="max-w-7xl mx-auto space-y-8">
+        <div class="glass-bezel rounded-[34px] p-2">
+            <div class="glass-card rounded-[26px] p-8 space-y-2">
+                <div class="text-xs font-extrabold t-accent flex items-center gap-2"><i data-lucide="graduation-cap" class="w-4 h-4"></i> آکادمی تخصصی</div>
+                <h1 class="text-2xl md:text-3xl font-black t-heading">دوره‌های آموزشی گرافیک، صفحه‌آرایی و اسکریپت‌نویسی</h1>
+                <p class="text-xs md:text-sm t-muted">آموزش‌های پروژه‌محور برای ورود حرفه‌ای به بازار کار طراحی و اتوماسیون</p>
+            </div>
+        </div>
+
+        {% if courses %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for course in courses %}
+            <div class="glass-card glass-card-interactive spotlight-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-3 py-1 rounded-full accent-soft-badge text-xs font-bold">{{ course.get_level_display }}</span>
+                        {% if course.is_vip_included %}
+                        <span class="text-xs text-amber-500 font-bold flex items-center gap-1"><i data-lucide="crown" class="w-3.5 h-3.5"></i> شامل VIP</span>
+                        {% endif %}
+                    </div>
+                    <h2 class="text-lg font-extrabold t-heading">{{ course.title }}</h2>
+                    <p class="text-xs t-muted leading-relaxed">{{ course.short_description }}</p>
+                </div>
+                <div class="pt-4 border-t t-divider flex items-center justify-between">
+                    <div class="text-base font-black t-accent">{{ course.price|toman }} <span class="text-xs font-normal t-muted">تومان</span></div>
+                    <span class="text-xs t-muted">{{ course.lessons.count }} جلسه</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="glass-card rounded-3xl p-12 text-center text-sm t-muted">هنوز دوره‌ای ثبت نشده است. از پنل استودیو می‌توانید دوره‌ها را اضافه کنید.</div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

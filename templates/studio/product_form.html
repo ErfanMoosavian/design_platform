@@ -1,0 +1,138 @@
+{% extends "studio/base.html" %}
+
+{% block title %}{% if is_edit %}ویرایش محصول{% else %}افزودن محصول جدید{% endif %}{% endblock %}
+{% block header_title %}{% if is_edit %}ویرایش: {{ product.title }}{% else %}ثبت محصول دیجیتال جدید{% endif %}{% endblock %}
+{% block header_subtitle %}تمام فایل‌های اصلی به صورت خودکار در گاوصندوق امن ذخیره می‌شوند{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="space-y-5">
+    {% csrf_token %}
+
+    {% if form.errors %}
+    <div class="glass-panel rounded-2xl p-4 border-rose-500/40 bg-rose-500/10 text-xs text-rose-200 space-y-1">
+        <div class="font-bold">لطفاً این موارد را اصلاح کنید:</div>
+        {{ form.errors }}
+    </div>
+    {% endif %}
+
+    <!-- بخش ۱: اطلاعات پایه -->
+    <div class="glass-panel gsap-reveal rounded-3xl p-6 space-y-4">
+        <h2 class="font-bold text-base text-white flex items-center gap-2 pb-3 border-b border-white/10">
+            <i data-lucide="file-text" class="w-5 h-5 text-indigo-400"></i>
+            ۱. مشخصات اصلی محصول
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+                <label class="text-xs text-slate-300">عنوان محصول *</label>
+                {{ form.title }}
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs text-slate-300">آدرس یکتا (اسلاگ - اختیاری)</label>
+                {{ form.slug }}
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs text-slate-300">دسته‌بندی</label>
+                {{ form.category }}
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs text-slate-300">نوع محصول</label>
+                {{ form.product_type }}
+            </div>
+            <div class="md:col-span-2 space-y-1.5">
+                <label class="text-xs text-slate-300">توضیح کوتاه (برای کارت محصول) *</label>
+                {{ form.short_description }}
+            </div>
+            <div class="md:col-span-2 space-y-1.5">
+                <label class="text-xs text-slate-300">توضیحات کامل و ویژگی‌ها *</label>
+                {{ form.description }}
+            </div>
+        </div>
+    </div>
+
+    <!-- بخش ۲: قیمت‌گذاری و مشخصات فنی -->
+    <div class="glass-panel gsap-reveal rounded-3xl p-6 space-y-4">
+        <h2 class="font-bold text-base text-white flex items-center gap-2 pb-3 border-b border-white/10">
+            <i data-lucide="tag" class="w-5 h-5 text-cyan-400"></i>
+            ۲. قیمت‌گذاری و جزئیات فنی فایل
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="space-y-1.5">
+                <label class="text-xs text-slate-300">قیمت اصلی (تومان)</label>
+                {{ form.price }}
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs text-slate-300">قیمت با تخفیف (تومان)</label>
+                {{ form.discount_price }}
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs text-slate-300">حجم فایل</label>
+                {{ form.file_size }}
+            </div>
+            <div class="space-y-1.5 md:col-span-2">
+                <label class="text-xs text-slate-300">نرم‌افزار و نسخه سازگار</label>
+                {{ form.software_compatibility }}
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs text-slate-300">فرمت فایل‌ها</label>
+                {{ form.file_format }}
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-white/[0.03] border border-white/10 cursor-pointer text-xs text-slate-200">
+                {{ form.is_active }} <span>منتشر شده (فعال)</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-white/[0.03] border border-white/10 cursor-pointer text-xs text-slate-200">
+                {{ form.is_featured }} <span>ویژه صفحه اصلی</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-white/[0.03] border border-white/10 cursor-pointer text-xs text-slate-200">
+                {{ form.is_vip_included }} <span>رایگان برای VIP</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-white/[0.03] border border-white/10 cursor-pointer text-xs text-slate-200">
+                {{ form.is_free }} <span>محصول رایگان</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- بخش ۳: رسانه‌ها و فایل محافظت‌شده -->
+    <div class="glass-panel gsap-reveal rounded-3xl p-6 space-y-4">
+        <h2 class="font-bold text-base text-white flex items-center gap-2 pb-3 border-b border-white/10">
+            <i data-lucide="film" class="w-5 h-5 text-fuchsia-400"></i>
+            ۳. پیش‌نمایش‌ها و فایل اصلی محافظت‌شده
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+                <label class="text-xs text-slate-300">تصویر کاور اصلی محصول</label>
+                {{ form.cover_image }}
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs text-slate-300">ویدیوی کوتاه پیش‌نمایش (اجرای اسکریپت/قالب)</label>
+                {{ form.preview_video }}
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs text-slate-300">تصویر «قبل» (برای اسلایدر مقایسه)</label>
+                {{ form.before_image }}
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs text-slate-300">تصویر «بعد» (برای اسلایدر مقایسه)</label>
+                {{ form.after_image }}
+            </div>
+            <div class="md:col-span-2 space-y-1.5 p-4 rounded-2xl bg-emerald-500/[0.06] border border-emerald-400/25">
+                <label class="text-xs font-bold text-emerald-200 flex items-center gap-2">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    فایل اصلی قابل دانلود (ZIP/RAR - ذخیره امن در گاوصندوق خارج از دسترس عمومی)
+                </label>
+                {{ form.downloadable_file }}
+            </div>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3">
+        <a href="{% url 'studio_products' %}" class="px-6 py-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm text-slate-300 transition-all">انصراف</a>
+        <button type="submit" class="px-8 py-3.5 rounded-2xl bg-gradient-to-l from-indigo-500 via-purple-500 to-fuchsia-500 hover:brightness-110 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 transition-all flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>{% if is_edit %}ذخیره تغییرات{% else %}انتشار محصول{% endif %}</span>
+        </button>
+    </div>
+</form>
+{% endblock %}

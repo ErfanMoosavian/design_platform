@@ -1,0 +1,40 @@
+{% extends "store/base.html" %}
+
+{% block title %}مجله گرافیک{% endblock %}
+
+{% block content %}
+<section class="px-4 md:px-6 pt-10 pb-16">
+    <div class="max-w-7xl mx-auto space-y-8">
+        <div class="glass-bezel rounded-[34px] p-2">
+            <div class="glass-card rounded-[26px] p-8 space-y-2">
+                <div class="text-xs font-extrabold t-accent-2 flex items-center gap-2"><i data-lucide="newspaper" class="w-4 h-4"></i> مجله و آموزش‌های رایگان</div>
+                <h1 class="text-2xl md:text-3xl font-black t-heading">مقالات تخصصی طراحی، ایندیزاین و تدوین</h1>
+                <p class="text-xs md:text-sm t-muted">نکات کلیدی تایپوگرافی، گریدبندی، هوش مصنوعی در گرافیک و ترفندهای کاربردی</p>
+            </div>
+        </div>
+
+        {% if articles %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for article in articles %}
+            <a href="{% url 'article_detail' article.slug %}" class="glass-card glass-card-interactive spotlight-card rounded-3xl p-6 flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                    <div class="text-[11px] t-accent-2 font-bold flex items-center gap-1.5">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        {{ article.reading_time }} دقیقه مطالعه
+                    </div>
+                    <h2 class="text-lg font-extrabold t-heading leading-snug">{{ article.title }}</h2>
+                    <p class="text-xs t-muted leading-relaxed line-clamp-3">{{ article.summary }}</p>
+                </div>
+                <div class="text-xs font-extrabold t-accent flex items-center gap-1 pt-3 border-t t-divider">
+                    <span>مطالعه مقاله</span>
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="glass-card rounded-3xl p-12 text-center text-sm t-muted">هنوز مقاله‌ای منتشر نشده است.</div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

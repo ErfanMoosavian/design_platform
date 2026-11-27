@@ -1,0 +1,49 @@
+{% extends "store/base.html" %}
+{% load studio_tags %}
+
+{% block title %}اشتراک ویژه VIP{% endblock %}
+
+{% block content %}
+<section class="px-4 md:px-6 pt-10 pb-16">
+    <div class="max-w-6xl mx-auto space-y-10">
+        <div class="text-center max-w-2xl mx-auto space-y-3">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-500 text-xs font-extrabold">
+                <i data-lucide="crown" class="w-4 h-4"></i>
+                عضویت طلایی استودیو خلاق
+            </div>
+            <h1 class="text-3xl md:text-4xl font-black t-heading">دسترسی نامحدود به آرشیو قالب‌ها و اسکریپت‌ها</h1>
+            <p class="text-sm t-muted">در حال حاضر {{ vip_products_count }} محصول ویژه برای دانلود مستقیم اعضای VIP فعال است.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for plan in plans %}
+            <div class="glass-bezel rounded-[32px] p-2">
+                <div class="glass-card glass-card-interactive spotlight-card rounded-[24px] p-7 h-full flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xl font-black t-heading">{{ plan.name }}</h2>
+                            <span class="px-3 py-1 rounded-full glass-chip text-xs text-amber-500 font-bold">{{ plan.duration_days }} روزه</span>
+                        </div>
+                        <div class="text-3xl font-black t-heading">
+                            {{ plan.price|toman }} <span class="text-xs font-normal t-muted">تومان</span>
+                        </div>
+                        <div class="text-xs t-body leading-7 whitespace-pre-line">{{ plan.description }}</div>
+                    </div>
+                    <button type="button"
+                            hx-post="{% url 'cart_add_plan' plan.pk %}"
+                            hx-target="#cart-shell"
+                            hx-swap="innerHTML"
+                            class="w-full py-3.5 rounded-2xl btn-accent font-extrabold text-sm">
+                        افزودن این اشتراک به سبد
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full glass-card rounded-3xl p-12 text-center text-sm t-muted">
+                هنوز پلن اشتراک ویژه‌ای ثبت نشده است.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

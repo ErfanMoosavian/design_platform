@@ -1,0 +1,60 @@
+{% extends "store/base.html" %}
+
+{% block title %}فروشگاه فایل{% endblock %}
+
+{% block content %}
+<section class="px-4 md:px-6 pt-10 pb-16">
+    <div class="max-w-7xl mx-auto space-y-8">
+        <div class="glass-bezel rounded-[34px] p-2">
+            <div class="glass-card rounded-[26px] p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <div class="space-y-1.5">
+                    <h1 class="text-2xl md:text-3xl font-black t-heading">فروشگاه قالب‌ها، اسکریپت‌ها و ابزارها</h1>
+                    <p class="text-xs md:text-sm t-muted">جستجو و فیلتر آنی بر اساس دسته‌بندی، نوع نرم‌افزار و مدل دسترسی (بدون رفرش صفحه)</p>
+                </div>
+                <a href="{% url 'vip_plans' %}" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-500 text-xs font-extrabold shrink-0">
+                    <i data-lucide="crown" class="w-4 h-4"></i>
+                    دانلود رایگان با اشتراک VIP
+                </a>
+            </div>
+        </div>
+
+        <form hx-get="{% url 'catalog' %}"
+              hx-target="#products-grid"
+              hx-trigger="change, keyup delay:300ms from:input[name='q']"
+              hx-indicator="#catalog-loader"
+              class="glass-card rounded-3xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 t-muted absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="search" name="q" value="{{ query }}" placeholder="جستجو در عنوان یا فرمت..."
+                       class="w-full rounded-xl glass-input pr-10 pl-3 py-2.5 text-xs sm:text-sm">
+            </div>
+
+            <select name="category" class="rounded-xl glass-select px-3.5 py-2.5 text-xs sm:text-sm">
+                <option value="">همه دسته‌بندی‌ها</option>
+                {% for cat in categories %}
+                <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="type" class="rounded-xl glass-select px-3.5 py-2.5 text-xs sm:text-sm">
+                <option value="">همه انواع فایل</option>
+                {% for key, label in product_types %}
+                <option value="{{ key }}" {% if selected_type == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="pricing" class="rounded-xl glass-select px-3.5 py-2.5 text-xs sm:text-sm">
+                <option value="">همه قیمت‌ها</option>
+                <option value="free" {% if selected_pricing == 'free' %}selected{% endif %}>فقط رایگان‌ها</option>
+                <option value="vip" {% if selected_pricing == 'vip' %}selected{% endif %}>مشمول اشتراک VIP</option>
+            </select>
+        </form>
+
+        <div id="catalog-loader" class="htmx-indicator text-center text-xs font-bold t-accent">در حال به‌روزرسانی لیست...</div>
+
+        <div id="products-grid">
+            {% include "store/partials/product_grid.html" %}
+        </div>
+    </div>
+</section>
+{% endblock %}

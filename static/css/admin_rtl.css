@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap');
+
+body, .main-sidebar, .content-wrapper, .navbar, input, button, select, textarea {
+    font-family: 'Vazirmatn', Tahoma, sans-serif !important;
+}
+
+body {
+    direction: rtl;
+    text-align: right;
+}
+
+.card {
+    border-radius: 14px !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.btn {
+    border-radius: 10px !important;
+}

@@ -1,0 +1,126 @@
+{% extends "studio/base.html" %}
+{% load studio_tags %}
+
+{% block title %}پیشخوان{% endblock %}
+{% block header_title %}سلام {{ request.user.username }} 👋{% endblock %}
+{% block header_subtitle %}نمای کلی فروشگاه فایل، آکادمی، اشتراک ویژه و مجله{% endblock %}
+
+{% block content %}
+<!-- کارت‌های آمار گلس‌مورفیسم -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="glass-card gsap-reveal rounded-3xl p-5 flex items-center justify-between">
+        <div>
+            <div class="text-xs text-slate-400">محصولات دیجیتال</div>
+            <div class="text-3xl font-black text-white mt-1.5">{{ products_count }}</div>
+            <div class="text-[11px] text-emerald-300 mt-1">{{ active_products_count }} محصول فعال</div>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+            <i data-lucide="sparkles" class="w-6 h-6"></i>
+        </div>
+    </div>
+
+    <div class="glass-card gsap-reveal rounded-3xl p-5 flex items-center justify-between">
+        <div>
+            <div class="text-xs text-slate-400">فروش کل (تایید شده)</div>
+            <div class="text-2xl font-black text-white mt-1.5">{{ total_revenue|toman }} <span class="text-xs font-normal text-slate-400">تومان</span></div>
+            <div class="text-[11px] text-cyan-300 mt-1">{{ paid_orders_count }} سفارش موفق</div>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+            <i data-lucide="wallet" class="w-6 h-6"></i>
+        </div>
+    </div>
+
+    <div class="glass-card gsap-reveal rounded-3xl p-5 flex items-center justify-between">
+        <div>
+            <div class="text-xs text-slate-400">دوره‌ها و مقالات</div>
+            <div class="text-3xl font-black text-white mt-1.5">{{ courses_count }} <span class="text-base text-slate-500">/</span> {{ articles_count }}</div>
+            <div class="text-[11px] text-fuchsia-300 mt-1">آکادمی و مجله گرافیکی</div>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-fuchsia-500/20 border border-fuchsia-400/30 flex items-center justify-center text-fuchsia-300">
+            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+        </div>
+    </div>
+
+    <div class="glass-card gsap-reveal rounded-3xl p-5 flex items-center justify-between">
+        <div>
+            <div class="text-xs text-slate-400">دسته‌بندی و اعضای VIP</div>
+            <div class="text-3xl font-black text-white mt-1.5">{{ categories_count }} <span class="text-base text-slate-500">/</span> {{ vip_count }}</div>
+            <div class="text-[11px] text-amber-300 mt-1">ساختار آماده گسترش</div>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
+            <i data-lucide="crown" class="w-6 h-6"></i>
+        </div>
+    </div>
+</section>
+
+<!-- بنر دسترسی سریع -->
+<section class="glass-panel gsap-reveal rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+    <div class="space-y-2 max-w-xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            گاوصندوق فایل‌های محافظت‌شده فعال است
+        </div>
+        <h2 class="text-xl font-extrabold text-white">اولین قالب ایندیزاین، فتوشاپ یا اسکریپت خودت را ثبت کن</h2>
+        <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+            می‌توانی برای هر محصول علاوه بر تصویر کاور، ویدیوی اجرای اسکریپت، تصاویر مقایسه «قبل و بعد» و فایل ZIP اصلی (محافظت‌شده) را آپلود کنی تا در مرحله بعد مستقیماً در ویترین شیشه‌ای سایت نمایش داده شوند.
+        </p>
+    </div>
+    <div class="flex flex-wrap gap-3 shrink-0">
+        <a href="{% url 'studio_product_create' %}" class="px-5 py-3 rounded-2xl bg-gradient-to-l from-indigo-500 to-fuchsia-500 hover:brightness-110 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 flex items-center gap-2 transition-all">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            ثبت محصول جدید
+        </a>
+        <a href="{% url 'studio_categories' %}" class="px-5 py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-sm font-semibold text-white transition-all">
+            مدیریت دسته‌بندی‌ها
+        </a>
+    </div>
+</section>
+
+<!-- آخرین محصولات -->
+<section class="glass-panel gsap-reveal rounded-3xl p-6 space-y-5">
+    <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white flex items-center gap-2">
+            <i data-lucide="box" class="w-5 h-5 text-indigo-400"></i>
+            آخرین محصولات ثبت‌شده
+        </h3>
+        <a href="{% url 'studio_products' %}" class="text-xs text-indigo-300 hover:text-indigo-200 flex items-center gap-1">
+            مشاهده همه
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </a>
+    </div>
+
+    {% if recent_products %}
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {% for product in recent_products %}
+        <div class="glass-card rounded-2xl p-4 flex gap-4 items-center">
+            <div class="w-16 h-16 rounded-xl overflow-hidden bg-white/5 border border-white/10 shrink-0 flex items-center justify-center">
+                {% if product.cover_image %}
+                <img src="{{ product.cover_image.url }}" alt="{{ product.title }}" class="w-full h-full object-cover">
+                {% else %}
+                <i data-lucide="image" class="w-6 h-6 text-slate-500"></i>
+                {% endif %}
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="font-bold text-sm text-white truncate">{{ product.title }}</div>
+                <div class="text-xs text-slate-400 mt-0.5">{{ product.category.name|default:"بدون دسته‌بندی" }}</div>
+                <div class="flex items-center justify-between mt-2">
+                    <span class="text-xs font-bold text-cyan-300">
+                        {% if product.is_free %}رایگان{% else %}{{ product.final_price|toman }} تومان{% endif %}
+                    </span>
+                    <a href="{% url 'studio_product_edit' product.pk %}" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-indigo-500/30 text-slate-200 transition-all">ویرایش</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="rounded-2xl border border-dashed border-white/15 py-12 text-center space-y-3">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/15 flex items-center justify-center text-indigo-300">
+            <i data-lucide="package-plus" class="w-7 h-7"></i>
+        </div>
+        <div class="text-sm font-semibold text-slate-200">هنوز محصولی ثبت نشده است</div>
+        <p class="text-xs text-slate-400">از دکمه «افزودن محصول جدید» بالا برای ثبت اولین قالب یا اسکریپت استفاده کن.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+<button type="button"
+        hx-post="{% url 'toggle_wishlist' product.pk %}"
+        hx-vals='{"variant": "{{ variant|default:"icon" }}"}'
+        hx-swap="outerHTML"
+        class="{% if variant == 'full' %}w-full py-3 rounded-2xl glass-chip text-xs font-extrabold flex items-center justify-center gap-2 transition-all{% else %}w-9 h-9 rounded-xl backdrop-blur-md border flex items-center justify-center transition-all{% endif %} {% if is_wishlisted %}bg-rose-500/20 border-rose-500/45 text-rose-500{% else %}bg-black/45 border-white/15 text-white hover:bg-rose-500/25{% endif %}"
+        title="{% if is_wishlisted %}حذف از علاقه‌مندی‌ها{% else %}ذخیره در علاقه‌مندی‌ها{% endif %}">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="{% if is_wishlisted %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+    </svg>
+    {% if variant == 'full' %}
+    <span>{% if is_wishlisted %}ذخیره شده در علاقه‌مندی‌ها{% else %}افزودن به لیست علاقه‌مندی‌ها{% endif %}</span>
+    {% endif %}
+    {% if toast_message %}<span class="hidden" data-htmx-toast="{{ toast_message }}"></span>{% endif %}
+</button>

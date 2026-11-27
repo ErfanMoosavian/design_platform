@@ -1,0 +1,203 @@
+{% extends "store/base.html" %}
+{% load studio_tags %}
+
+{% block title %}پیشخوان و دانلودهای من{% endblock %}
+
+{% block content %}
+<section class="px-4 md:px-6 pt-10 pb-16">
+    <div class="max-w-7xl mx-auto space-y-8" x-data="{ tab: 'downloads' }">
+        <div class="glass-bezel rounded-[34px] p-2">
+            <div class="glass-card rounded-[26px] p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl btn-accent flex items-center justify-center text-2xl font-black uppercase">
+                        {{ request.user.username|slice:":1" }}
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-xl md:text-2xl font-black t-heading">{{ request.user.username }}</h1>
+                            {% if active_sub %}
+                            <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-500 text-[11px] font-extrabold flex items-center gap-1">
+                                <i data-lucide="crown" class="w-3.5 h-3.5"></i> عضو VIP (تا {{ active_sub.end_date|jalali }})
+                            </span>
+                            {% endif %}
+                        </div>
+                        <p class="text-xs t-muted">{{ request.user.email|default:"حساب کاربری استودیو خلاق" }}</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="button" @click="tab = 'wallet'" class="rounded-2xl glass-chip px-4 py-2.5 flex items-center gap-3 text-right">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-500 flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-[10px] t-muted">موجودی کیف پول</div>
+                            <div class="text-sm font-black t-heading">{{ wallet.balance|toman }} <span class="text-[10px] font-normal t-muted">تومان</span></div>
+                        </div>
+                    </button>
+                    <a href="{% url 'account_logout' %}" class="px-4 py-3 rounded-2xl bg-rose-500/12 hover:bg-rose-500/25 text-rose-500 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> خروج
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- تب‌ها -->
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" @click="tab = 'downloads'" :class="tab === 'downloads' ? 'accent-pill-active' : 'glass-chip'" class="px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2 transition-all">
+                <i data-lucide="download" class="w-4 h-4"></i><span>دانلودهای من ({{ purchased_products.count }})</span>
+            </button>
+            <button type="button" @click="tab = 'wishlist'" :class="tab === 'wishlist' ? 'accent-pill-active' : 'glass-chip'" class="px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2 transition-all">
+                <i data-lucide="heart" class="w-4 h-4"></i><span>علاقه‌مندی‌ها ({{ wishlist_products.count }})</span>
+            </button>
+            <button type="button" @click="tab = 'wallet'" :class="tab === 'wallet' ? 'accent-pill-active' : 'glass-chip'" class="px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2 transition-all">
+                <i data-lucide="wallet" class="w-4 h-4"></i><span>کیف پول و شارژ</span>
+            </button>
+            {% if active_sub %}
+            <button type="button" @click="tab = 'vip'" :class="tab === 'vip' ? 'accent-pill-active' : 'glass-chip'" class="px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2 transition-all">
+                <i data-lucide="crown" class="w-4 h-4"></i><span>آرشیو VIP ({{ vip_products.count }})</span>
+            </button>
+            {% endif %}
+            <button type="button" @click="tab = 'orders'" :class="tab === 'orders' ? 'accent-pill-active' : 'glass-chip'" class="px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2 transition-all">
+                <i data-lucide="receipt" class="w-4 h-4"></i><span>سفارش‌ها ({{ orders.count }})</span>
+            </button>
+        </div>
+
+        <!-- تب ۱: دانلودها -->
+        <div x-show="tab === 'downloads'" class="space-y-4">
+            {% if purchased_products %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {% for product in purchased_products %}
+                <div class="glass-card rounded-3xl p-5 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 min-w-0">
+                        <div class="w-16 h-14 rounded-2xl overflow-hidden shrink-0 glass-chip flex items-center justify-center">
+                            {% if product.cover_image %}<img src="{{ product.cover_image.url }}" class="w-full h-full object-cover" alt="{{ product.title }}">{% else %}<i data-lucide="file-archive" class="w-6 h-6 t-accent"></i>{% endif %}
+                        </div>
+                        <div class="min-w-0">
+                            <a href="{% url 'product_detail' product.slug %}" class="font-extrabold text-sm t-heading hover:underline truncate block">{{ product.title }}</a>
+                            <div class="text-[11px] t-muted mt-1">{{ product.file_format|default:"ZIP" }} • {{ product.file_size|default:"آماده دانلود" }}</div>
+                        </div>
+                    </div>
+                    <a href="{% url 'secure_download_product' product.slug %}" class="px-4 py-2.5 rounded-xl btn-accent text-xs font-extrabold shrink-0 flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i><span>دانلود امن</span>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="glass-card rounded-3xl p-12 text-center space-y-3">
+                <div class="font-extrabold text-base t-heading">هنوز محصولی خریداری نکرده‌ای</div>
+                <a href="{% url 'catalog' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl btn-accent text-xs font-extrabold">مشاهده فروشگاه</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- تب ۲: علاقه‌مندی‌ها (Wishlist) -->
+        <div x-show="tab === 'wishlist'" x-cloak>
+            {% if wishlist_products %}
+                {% include "store/partials/product_grid.html" with products=wishlist_products %}
+            {% else %}
+            <div class="glass-card rounded-3xl p-12 text-center space-y-3">
+                <div class="font-extrabold text-base t-heading">لیست علاقه‌مندی‌ها خالی است</div>
+                <p class="text-xs t-muted">روی آیکون قلب بالای هر محصول کلیک کن تا برای خرید بعدی اینجا ذخیره شود.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- تب ۳: کیف پول و شارژ آنلاین -->
+        <div x-show="tab === 'wallet'" x-cloak class="space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-5 glass-card rounded-3xl p-6 space-y-4">
+                    <div class="text-xs t-muted">موجودی فعلی کیف پول</div>
+                    <div class="text-3xl font-black text-emerald-500">{{ wallet.balance|toman }} <span class="text-sm font-normal t-muted">تومان</span></div>
+                    <p class="text-xs t-muted leading-relaxed">با هر خرید از فروشگاه، ۵٪ مبلغ به صورت خودکار به عنوان هدیه کش‌بک به کیف پولت برمی‌گردد.</p>
+                </div>
+
+                <form method="post" action="{% url 'wallet_topup_start' %}" class="lg:col-span-7 glass-card rounded-3xl p-6 space-y-4">
+                    {% csrf_token %}
+                    <h2 class="font-extrabold text-sm t-heading flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4 t-accent"></i>
+                        شارژ آنلاین کیف پول
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="document.getElementById('topup-amount').value='200000'" class="px-3 py-1.5 rounded-xl glass-chip text-xs font-bold">۲۰۰ هزار</button>
+                        <button type="button" onclick="document.getElementById('topup-amount').value='500000'" class="px-3 py-1.5 rounded-xl glass-chip text-xs font-bold">۵۰۰ هزار</button>
+                        <button type="button" onclick="document.getElementById('topup-amount').value='1000000'" class="px-3 py-1.5 rounded-xl glass-chip text-xs font-bold">۱ میلیون</button>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input id="topup-amount" type="number" name="amount" min="50000" step="10000" required dir="ltr" placeholder="مبلغ به تومان (مثلاً 500000)"
+                               class="flex-1 rounded-2xl glass-input px-4 py-3 text-sm">
+                        <button type="submit" class="px-6 py-3 rounded-2xl btn-accent text-xs font-extrabold shrink-0">شارژ آنلاین</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 overflow-x-auto">
+                <h2 class="font-extrabold text-sm t-heading mb-4">گردش حساب کیف پول</h2>
+                {% if wallet_transactions %}
+                <table class="w-full text-xs sm:text-sm text-right">
+                    <thead>
+                        <tr class="border-b t-divider t-muted text-xs">
+                            <th class="pb-3">نوع</th><th class="pb-3">مبلغ</th><th class="pb-3">شرح</th><th class="pb-3">تاریخ</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y t-divider">
+                        {% for tx in wallet_transactions %}
+                        <tr>
+                            <td class="py-3.5"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold {% if tx.tx_type == 'purchase' %}bg-rose-500/15 text-rose-500{% else %}bg-emerald-500/15 text-emerald-500{% endif %}">{{ tx.get_tx_type_display }}</span></td>
+                            <td class="py-3.5 font-black {% if tx.tx_type == 'purchase' %}text-rose-500{% else %}text-emerald-500{% endif %}">{% if tx.tx_type == 'purchase' %}-{% else %}+{% endif %}{{ tx.amount|toman }} تومان</td>
+                            <td class="py-3.5 t-heading">{{ tx.description }}</td>
+                            <td class="py-3.5 text-xs t-muted">{{ tx.created_at|jalali_datetime }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="py-8 text-center text-xs t-muted">تراکنشی ثبت نشده است.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- تب ۴: VIP -->
+        {% if active_sub %}
+        <div x-show="tab === 'vip'" x-cloak class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {% for product in vip_products %}
+            <div class="glass-card rounded-3xl p-5 flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                    <div class="text-[11px] text-amber-500 font-bold mb-1">دانلود رایگان با اشتراک VIP</div>
+                    <a href="{% url 'product_detail' product.slug %}" class="font-extrabold text-sm t-heading hover:underline truncate block">{{ product.title }}</a>
+                </div>
+                <a href="{% url 'secure_download_product' product.slug %}" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 text-slate-950 text-xs font-black shrink-0">دانلود VIP</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- تب ۵: سفارش‌ها با تاریخ شمسی -->
+        <div x-show="tab === 'orders'" x-cloak class="glass-card rounded-3xl p-6 overflow-x-auto">
+            {% if orders %}
+            <table class="w-full text-xs sm:text-sm text-right">
+                <thead>
+                    <tr class="border-b t-divider t-muted text-xs">
+                        <th class="pb-3">شماره سفارش</th><th class="pb-3">تاریخ</th><th class="pb-3">مبلغ</th><th class="pb-3">وضعیت</th><th class="pb-3">رسید</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y t-divider">
+                    {% for order in orders %}
+                    <tr>
+                        <td class="py-4 font-mono font-bold t-accent">{{ order.order_code }}</td>
+                        <td class="py-4 text-xs t-muted">{{ order.created_at|jalali_datetime }}</td>
+                        <td class="py-4 font-bold t-heading">{% if order.total_amount == 0 %}رایگان{% else %}{{ order.total_amount|toman }} تومان{% endif %}</td>
+                        <td class="py-4"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold {% if order.status == 'paid' %}bg-emerald-500/15 text-emerald-500{% else %}bg-rose-500/15 text-rose-500{% endif %}">{{ order.get_status_display }}</span></td>
+                        <td class="py-4"><a href="{% url 'checkout_receipt' order.order_code %}" class="text-xs font-bold t-accent hover:underline">مشاهده ←</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="py-10 text-center text-xs t-muted">سفارشی ثبت نشده است.</div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

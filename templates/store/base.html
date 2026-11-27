@@ -1,0 +1,328 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="scroll-smooth" data-theme="dark" data-palette="aurora">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}استودیو خلاق{% endblock %} | پلتفرم قالب، اسکریپت و آموزش گرافیک</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            document.documentElement.setAttribute("data-theme", localStorage.getItem("dp_theme") || "dark");
+            document.documentElement.setAttribute("data-palette", localStorage.getItem("dp_palette") || "aurora");
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' x-data="studioApp()" x-init="initApp()">
+    <div class="ambient-orb orb-1 w-[760px] h-[760px] -top-56 -right-48 orb-drift-1"></div>
+    <div class="ambient-orb orb-2 w-[700px] h-[700px] top-1/3 -left-56 orb-drift-2"></div>
+    <div class="ambient-orb orb-3 w-[640px] h-[640px] -bottom-56 right-1/4 orb-drift-1"></div>
+    <div class="fixed inset-0 pointer-events-none z-0" style="background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px); background-size: 56px 56px;"></div>
+    <div class="noise-overlay"></div>
+
+    {% if is_impersonating_test_customer %}
+    <div class="relative z-50 px-3 pt-2.5">
+        <div class="max-w-7xl mx-auto rounded-2xl bg-gradient-to-l from-cyan-500/20 via-indigo-500/20 to-fuchsia-500/20 border border-cyan-400/40 backdrop-blur-xl px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2 font-bold t-heading">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span>حالت تست فعال است: در حال مشاهده سایت به عنوان مشتری (<span class="font-mono t-accent">{{ request.user.username }}</span>)</span>
+            </div>
+            <form method="post" action="{% url 'studio_return_admin' %}">
+                {% csrf_token %}
+                <button type="submit" class="px-3.5 py-1.5 rounded-xl btn-accent text-xs font-extrabold inline-flex items-center gap-1.5">
+                    <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                    <span>بازگشت به پنل مدیریت</span>
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- هدر شناور شیشه‌ای -->
+    <header class="sticky top-3 z-40 px-3 md:px-6 pt-2">
+        <div class="max-w-7xl mx-auto glass-nav rounded-2xl md:rounded-[26px] px-4 md:px-5 py-2.5 flex items-center justify-between gap-3">
+            <a href="{% url 'home' %}" class="flex items-center gap-3 shrink-0 group">
+                <div class="w-10 h-10 rounded-xl p-[1.5px] shadow-lg" style="background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));">
+                    <div class="w-full h-full rounded-[10px] flex items-center justify-center" style="background: var(--bg-elevated);">
+                        <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none">
+                            <path d="M6 23L16 5L26 23H6Z" stroke="currentColor" class="t-accent" stroke-width="2.4" stroke-linejoin="round"/>
+                            <circle cx="16" cy="18" r="3" fill="currentColor" class="t-accent-2"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="leading-tight">
+                    <div class="font-black text-base tracking-tight t-heading">استودیو خلاق</div>
+                    <div class="text-[10px] t-accent font-medium hidden sm:block">قالب • اسکریپت • آکادمی</div>
+                </div>
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-1 text-sm">
+                <a href="{% url 'home' %}" class="px-3.5 py-2 rounded-xl transition-colors {% if active_page == 'home' %}accent-soft-badge font-bold{% else %}t-body hover:t-heading{% endif %}">خانه</a>
+                <a href="{% url 'catalog' %}" class="px-3.5 py-2 rounded-xl transition-colors {% if active_page == 'shop' %}accent-soft-badge font-bold{% else %}t-body hover:t-heading{% endif %}">فروشگاه</a>
+                <a href="{% url 'courses_list' %}" class="px-3.5 py-2 rounded-xl transition-colors {% if active_page == 'courses' %}accent-soft-badge font-bold{% else %}t-body hover:t-heading{% endif %}">آکادمی</a>
+                <a href="{% url 'articles_list' %}" class="px-3.5 py-2 rounded-xl transition-colors {% if active_page == 'magazine' %}accent-soft-badge font-bold{% else %}t-body hover:t-heading{% endif %}">مجله</a>
+                <a href="{% url 'vip_plans' %}" class="px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5 font-semibold {% if active_page == 'vip' %}bg-amber-500/20 text-amber-500 border border-amber-500/35{% else %}text-amber-500 hover:bg-amber-500/10{% endif %}">
+                    <i data-lucide="crown" class="w-4 h-4"></i><span>اشتراک VIP</span>
+                </a>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1 p-1 rounded-2xl glass-chip">
+                    <button type="button" @click="setPalette('aurora')" title="پالت شفق" :class="palette === 'aurora' ? 'ring-2 ring-offset-1 ring-indigo-400 scale-110' : 'opacity-55 hover:opacity-100'" class="w-6 h-6 rounded-xl transition-all" style="background: linear-gradient(135deg, #6366f1, #a855f7, #06b6d4);"></button>
+                    <button type="button" @click="setPalette('emerald')" title="پالت زمرد و طلا" :class="palette === 'emerald' ? 'ring-2 ring-offset-1 ring-emerald-400 scale-110' : 'opacity-55 hover:opacity-100'" class="w-6 h-6 rounded-xl transition-all" style="background: linear-gradient(135deg, #10b981, #0d9488, #f59e0b);"></button>
+                    <span class="w-px h-4 mx-0.5" style="background: var(--divider);"></span>
+                    <button type="button" @click="toggleTheme()" :title="theme === 'dark' ? 'تم روشن' : 'تم تیره'" class="w-7 h-7 rounded-xl flex items-center justify-center t-heading transition-colors">
+                        <template x-if="theme === 'dark'"><svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></template>
+                        <template x-if="theme === 'light'"><svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></template>
+                    </button>
+                </div>
+
+                <button type="button" @click="cartOpen = !cartOpen" class="relative h-10 px-3 rounded-2xl glass-chip flex items-center gap-2 font-bold text-xs" title="سبد خرید">
+                    <i data-lucide="shopping-bag" class="w-4 h-4 t-heading"></i>
+                    <span id="header-cart-badge" class="{% if cart_summary.count > 0 %}min-w-[20px] h-5 px-1.5 rounded-full btn-accent text-[11px] font-black flex items-center justify-center{% else %}hidden{% endif %}">{{ cart_summary.count }}</span>
+                </button>
+
+                {% if request.user.is_authenticated %}
+                <a href="{% url 'account_dashboard' %}" class="hidden sm:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-2xl accent-soft-badge text-xs font-bold transition-all hover:brightness-110">
+                    {% if user_is_vip %}<i data-lucide="crown" class="w-3.5 h-3.5 text-amber-400"></i>{% else %}<i data-lucide="download" class="w-3.5 h-3.5"></i>{% endif %}
+                    <span>پیشخوان من</span>
+                </a>
+                    {% if request.user.is_staff %}
+                    <a href="{% url 'studio_dashboard' %}" class="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-2xl glass-chip" title="استودیو مدیریت">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 t-accent"></i>
+                    </a>
+                    {% endif %}
+                {% else %}
+                <a href="{% url 'account_login' %}" class="hidden sm:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-2xl glass-chip text-xs font-bold">
+                    <i data-lucide="user" class="w-3.5 h-3.5"></i><span>ورود / عضویت</span>
+                </a>
+                {% endif %}
+
+                <button type="button" @click="mobileNav = !mobileNav" class="lg:hidden w-10 h-10 rounded-2xl glass-chip flex items-center justify-center">
+                    <i data-lucide="menu" class="w-5 h-5 t-heading"></i>
+                </button>
+            </div>
+        </div>
+
+        <div x-show="mobileNav" x-cloak
+             x-transition:enter="spring-enter" x-transition:enter-start="opacity-0 -translate-y-4 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+             x-transition:leave="spring-leave" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-3 scale-95"
+             @click.away="mobileNav = false"
+             class="lg:hidden max-w-7xl mx-auto mt-2.5 glass-modal rounded-3xl p-4 space-y-1.5 text-sm">
+            <a href="{% url 'home' %}" class="flex items-center gap-3 px-4 py-3 rounded-2xl glass-chip font-semibold"><i data-lucide="home" class="w-4 h-4 t-accent"></i> خانه</a>
+            <a href="{% url 'catalog' %}" class="flex items-center gap-3 px-4 py-3 rounded-2xl glass-chip font-semibold"><i data-lucide="sparkles" class="w-4 h-4 t-accent"></i> فروشگاه فایل</a>
+            <a href="{% url 'courses_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-2xl glass-chip font-semibold"><i data-lucide="graduation-cap" class="w-4 h-4 t-accent"></i> آکادمی و دوره‌ها</a>
+            <a href="{% url 'articles_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-2xl glass-chip font-semibold"><i data-lucide="newspaper" class="w-4 h-4 t-accent"></i> مجله گرافیک</a>
+            <a href="{% url 'vip_plans' %}" class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-500 font-bold"><i data-lucide="crown" class="w-4 h-4"></i> اشتراک VIP</a>
+            {% if request.user.is_authenticated %}
+            <a href="{% url 'account_dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-2xl accent-soft-badge font-bold"><i data-lucide="download" class="w-4 h-4"></i> پیشخوان و دانلودهای من</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="flex items-center gap-3 px-4 py-3 rounded-2xl accent-soft-badge font-bold"><i data-lucide="user" class="w-4 h-4"></i> ورود / ثبت‌نام</a>
+            {% endif %}
+            {% if request.user.is_staff %}
+            <a href="{% url 'studio_dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-2xl glass-chip font-bold"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i> پنل مدیریت استودیو</a>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="fixed top-20 left-5 z-50 space-y-2 max-w-sm w-full">
+        {% for message in messages %}
+        <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 4500)" x-show="show" x-cloak
+             x-transition:enter="spring-enter" x-transition:enter-start="opacity-0 -translate-y-3 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+             class="glass-modal rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold flex items-center gap-2.5 {% if message.tags == 'error' %}border-rose-500/45 text-rose-400{% else %}t-heading{% endif %}">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {% if message.tags == 'error' %}#f43f5e{% else %}var(--accent-1){% endif %};"></span>
+            <span class="flex-1">{{ message }}</span>
+            <button @click="show = false" class="t-muted hover:t-heading"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div x-show="toastMsg" x-cloak
+         x-transition:enter="spring-enter" x-transition:enter-start="opacity-0 -translate-y-4 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+         x-transition:leave="spring-leave" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 -translate-y-2 scale-95"
+         class="fixed top-20 left-1/2 -translate-x-1/2 z-50 glass-modal rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold t-heading flex items-center gap-2.5 shadow-2xl">
+        <span class="w-2.5 h-2.5 rounded-full animate-pulse" style="background: var(--accent-1);"></span>
+        <span x-text="toastMsg"></span>
+    </div>
+
+    <div id="cart-shell">{% include "store/partials/cart_shell.html" %}</div>
+
+    <main class="relative z-10 flex-1">{% block content %}{% endblock %}</main>
+
+    <!-- فوتر یکپارچه سراسری با افکت رنگی متحرک (الهام‌گرفته از UI8) -->
+    <footer class="ui8-footer relative z-10 mt-24 w-full">
+        <div class="ui8-footer-beam"></div>
+        <div class="ui8-footer-aurora"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-8 pt-16 pb-24 md:pb-12 space-y-12">
+            <!-- بخش بالایی فوتر: دعوت به عضویت VIP -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-12 border-b t-divider">
+                <div class="space-y-2 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full accent-soft-badge text-[11px] font-extrabold">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        ساخته‌شده برای طراحان حرفه‌ای
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-black t-heading">
+                        سرعت طراحی خودت را با <span class="accent-gradient-text">استودیو خلاق</span> چند برابر کن
+                    </h2>
+                    <p class="text-xs md:text-sm t-muted leading-relaxed">
+                        قالب‌های استاندارد ایندیزاین و فتوشاپ، اسکریپت‌های هوشمند اتوماسیون و ۵٪ هدیه کش‌بک روی هر خرید.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <a href="{% url 'catalog' %}" class="px-6 py-3.5 rounded-2xl btn-accent text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
+                        <span>کاوش در فروشگاه</span>
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </a>
+                    <a href="{% url 'vip_plans' %}" class="px-6 py-3.5 rounded-2xl glass-chip text-xs sm:text-sm font-extrabold text-amber-500 inline-flex items-center gap-2">
+                        <i data-lucide="crown" class="w-4 h-4"></i>
+                        <span>عضویت VIP</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ستون‌های لینک فوتر -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="col-span-2 md:col-span-1 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center font-black text-sm">خ</div>
+                        <span class="font-black text-lg t-heading">استودیو خلاق</span>
+                    </div>
+                    <p class="text-xs t-muted leading-relaxed">
+                        مرجع تخصصی قالب‌های گرافیکی، اسکریپت‌های ExtendScript و آموزش‌های کاربردی طراحی.
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="font-extrabold text-xs t-heading">محصولات</div>
+                    <ul class="space-y-2.5 text-xs t-muted">
+                        <li><a href="{% url 'catalog' %}" class="hover:t-heading transition-colors">همه قالب‌ها و اسکریپت‌ها</a></li>
+                        <li><a href="{% url 'catalog' %}?pricing=free" class="hover:t-heading transition-colors">فایل‌های رایگان</a></li>
+                        <li><a href="{% url 'vip_plans' %}" class="hover:t-heading transition-colors">آرشیو اشتراک VIP</a></li>
+                    </ul>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="font-extrabold text-xs t-heading">یادگیری و حساب</div>
+                    <ul class="space-y-2.5 text-xs t-muted">
+                        <li><a href="{% url 'courses_list' %}" class="hover:t-heading transition-colors">آکادمی و دوره‌ها</a></li>
+                        <li><a href="{% url 'articles_list' %}" class="hover:t-heading transition-colors">مجله گرافیک</a></li>
+                        <li><a href="{% url 'account_dashboard' %}" class="hover:t-heading transition-colors">پیشخوان و کیف پول</a></li>
+                    </ul>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="font-extrabold text-xs t-heading">تضمین و امنیت</div>
+                    <div class="rounded-2xl glass-chip p-4 space-y-2 text-xs">
+                        <div class="flex items-center gap-2 font-bold t-accent">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            تحویل آنی و محافظت‌شده
+                        </div>
+                        <p class="text-[11px] t-muted leading-relaxed">
+                            لینک دانلود امن و دائمی + ۵٪ کش‌بک کیف پول در تمام خریدها.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- نوار کپی‌رایت پایین -->
+            <div class="pt-6 border-t t-divider flex flex-col sm:flex-row items-center justify-between gap-3 text-xs t-muted">
+                <div>© استودیو خلاق — تمامی حقوق محفوظ است.</div>
+                <div class="flex items-center gap-5">
+                    <a href="{% url 'account_dashboard' %}" class="hover:t-heading transition-colors">حساب کاربری</a>
+                    <a href="{% url 'studio_dashboard' %}" class="font-bold t-accent hover:underline">استودیو مدیریت</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function studioApp() {
+            return {
+                theme: document.documentElement.getAttribute("data-theme") || "dark",
+                palette: document.documentElement.getAttribute("data-palette") || "aurora",
+                mobileNav: false,
+                cartOpen: false,
+                toastMsg: "",
+                toastTimer: null,
+                initApp() {
+                    window.addEventListener("keydown", (e) => { if (e.key === "Escape") { this.cartOpen = false; this.mobileNav = false; } });
+                    window.addEventListener("dp-toast", (e) => { if (e.detail) this.showToast(e.detail); });
+                },
+                toggleTheme() {
+                    this.theme = this.theme === "dark" ? "light" : "dark";
+                    document.documentElement.setAttribute("data-theme", this.theme);
+                    localStorage.setItem("dp_theme", this.theme);
+                    this.showToast(this.theme === "light" ? "تم روشن شیشه‌ای فعال شد" : "تم تیره عمیق فعال شد");
+                },
+                setPalette(name) {
+                    this.palette = name;
+                    document.documentElement.setAttribute("data-palette", name);
+                    localStorage.setItem("dp_palette", name);
+                    this.showToast(name === "aurora" ? "پالت رنگی «شفق» فعال شد" : "پالت رنگی «زمرد و طلا» فعال شد");
+                },
+                showToast(msg) {
+                    this.toastMsg = msg;
+                    clearTimeout(this.toastTimer);
+                    this.toastTimer = setTimeout(() => { this.toastMsg = ""; }, 3200);
+                }
+            };
+        }
+        function bindSpotlightCards() {
+            document.querySelectorAll(".spotlight-card").forEach((card) => {
+                if (card.dataset.spotBound) return;
+                card.dataset.spotBound = "1";
+                card.addEventListener("mousemove", (e) => {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty("--mx", (e.clientX - rect.left) + "px");
+                    card.style.setProperty("--my", (e.clientY - rect.top) + "px");
+                });
+            });
+        }
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            bindSpotlightCards();
+            gsap.registerPlugin(ScrollTrigger);
+            const heroItems = document.querySelectorAll(".hero-stagger");
+            if (heroItems.length) {
+                gsap.fromTo(heroItems, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65, stagger: 0.08, ease: "power3.out", force3D: true, clearProps: "transform" });
+            }
+            document.querySelectorAll(".scroll-reveal").forEach((el) => {
+                gsap.fromTo(el, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.62, ease: "power2.out", force3D: true, clearProps: "transform", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+            });
+            gsap.to(".orb-drift-1", { y: 34, x: -24, duration: 13, repeat: -1, yoyo: true, ease: "sine.inOut", force3D: true });
+            gsap.to(".orb-drift-2", { y: -30, x: 28, duration: 16, repeat: -1, yoyo: true, ease: "sine.inOut", force3D: true });
+            gsap.to(".float-layer-a", { y: -9, duration: 3.4, repeat: -1, yoyo: true, ease: "sine.inOut", force3D: true });
+            gsap.to(".float-layer-b", { y: 10, duration: 4.1, repeat: -1, yoyo: true, ease: "sine.inOut", force3D: true });
+        });
+        document.body.addEventListener("htmx:afterSwap", (evt) => {
+            lucide.createIcons();
+            bindSpotlightCards();
+            const toastNode = evt.target.querySelector("[data-htmx-toast]");
+            if (toastNode) {
+                window.dispatchEvent(new CustomEvent("dp-toast", { detail: toastNode.dataset.htmxToast }));
+                toastNode.remove();
+            }
+            if (evt.target && evt.target.id === "products-grid") {
+                const cards = evt.target.querySelectorAll(".product-card-anim");
+                if (cards.length) {
+                    gsap.fromTo(cards, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, stagger: 0.045, ease: "power2.out", force3D: true, clearProps: "transform" });
+                }
+            }
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends "studio/base.html" %}
+{% load studio_tags %}
+{% block title %}کدهای تخفیف{% endblock %}
+{% block header_title %}مدیریت کدهای تخفیف{% endblock %}
+{% block header_subtitle %}ساخت و مدیریت کدهای تخفیف درصدی و مبلغی برای کمپین‌ها{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <form method="post" class="glass-panel gsap-reveal rounded-3xl p-6 space-y-4 h-fit">
+        {% csrf_token %}
+        <h2 class="font-bold text-base text-white pb-3 border-b border-white/10">ساخت کد تخفیف جدید</h2>
+        {% for field in form %}
+        <div class="space-y-1">
+            {% if field.field.widget.input_type == "checkbox" %}
+            <label class="flex items-center gap-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-slate-200">{{ field }} <span>{{ field.label }}</span></label>
+            {% else %}
+            <label class="text-xs text-slate-300">{{ field.label }}</label>{{ field }}
+            {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-l from-indigo-500 to-fuchsia-500 text-sm font-bold text-white">ذخیره کد تخفیف</button>
+    </form>
+    <div class="lg:col-span-2 space-y-3">
+        {% for c in coupons %}
+        <div class="glass-card rounded-3xl p-5 flex items-center justify-between gap-4">
+            <div>
+                <div class="font-mono font-black text-base text-cyan-300">{{ c.code }}</div>
+                <div class="text-xs text-slate-400 mt-1">{% if c.discount_type == 'percent' %}{{ c.value }}٪ تخفیف{% else %}{{ c.value|toman }} تومان تخفیف{% endif %} • استفاده: {{ c.used_count }}{% if c.max_uses %}/{{ c.max_uses }}{% endif %}</div>
+            </div>
+            <div class="flex items-center gap-2">
+                <form method="post" action="{% url 'studio_coupon_toggle' c.pk %}">{% csrf_token %}<button class="px-3 py-1.5 rounded-xl bg-white/10 text-xs">{% if c.is_active %}فعال ✓{% else %}غیرفعال{% endif %}</button></form>
+                <form method="post" action="{% url 'studio_coupon_delete' c.pk %}">{% csrf_token %}<button class="p-2 rounded-xl bg-rose-500/20 text-rose-300"><i data-lucide="trash-2" class="w-4 h-4"></i></button></form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="glass-panel rounded-3xl p-10 text-center text-xs text-slate-400">هنوز کد تخفیفی ساخته نشده است.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

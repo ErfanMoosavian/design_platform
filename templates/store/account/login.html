@@ -1,0 +1,46 @@
+{% extends "store/base.html" %}
+
+{% block title %}ورود به حساب کاربری{% endblock %}
+
+{% block content %}
+<section class="px-4 md:px-6 py-14">
+    <div class="max-w-md mx-auto glass-bezel rounded-[34px] p-2">
+        <div class="glass-card rounded-[26px] p-7 md:p-9 space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 mx-auto rounded-2xl accent-soft-badge flex items-center justify-center">
+                    <i data-lucide="user-check" class="w-7 h-7"></i>
+                </div>
+                <h1 class="text-2xl font-black t-heading">ورود به حساب کاربری</h1>
+                <p class="text-xs t-muted">برای تکمیل خرید و دسترسی همیشگی به دانلودهایتان وارد شوید</p>
+            </div>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold t-body">نام کاربری یا ایمیل</label>
+                    <input type="text" name="identifier" required autofocus dir="ltr" placeholder="username or email"
+                           class="w-full rounded-2xl glass-input px-4 py-3.5 text-sm">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold t-body">رمز عبور</label>
+                    <input type="password" name="password" required dir="ltr" placeholder="••••••••"
+                           class="w-full rounded-2xl glass-input px-4 py-3.5 text-sm">
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl btn-accent font-extrabold text-sm flex items-center justify-center gap-2">
+                    <span>ورود به پیشخوان</span>
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <div class="pt-4 border-t t-divider text-center text-xs t-muted">
+                حساب کاربری نداری؟
+                <a href="{% url 'account_register' %}{% if next_url %}?next={{ next_url }}{% endif %}" class="font-extrabold t-accent hover:underline">ساخت حساب جدید در ۳۰ ثانیه</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

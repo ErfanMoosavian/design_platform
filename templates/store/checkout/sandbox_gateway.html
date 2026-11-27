@@ -1,0 +1,45 @@
+{% extends "store/base.html" %}
+{% load studio_tags %}
+
+{% block title %}شبیه‌ساز درگاه پرداخت بانکی (تست){% endblock %}
+
+{% block content %}
+<section class="px-4 md:px-6 py-12">
+    <div class="max-w-lg mx-auto glass-bezel rounded-[36px] p-2">
+        <div class="glass-card rounded-[28px] p-7 md:p-9 space-y-6 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-500 text-xs font-extrabold">
+                <i data-lucide="flask-conical" class="w-4 h-4"></i>
+                شبیه‌ساز درگاه پرداخت شتاب (حالت توسعه لوکال)
+            </div>
+
+            <div class="space-y-1">
+                <h1 class="text-2xl font-black t-heading">درگاه پرداخت آزمایشی</h1>
+                <p class="text-xs t-muted">شماره سفارش: <span class="font-mono font-bold t-accent">{{ order.order_code }}</span></p>
+            </div>
+
+            <div class="rounded-2xl glass-chip p-5 space-y-2">
+                <div class="text-xs t-muted">مبلغ قابل پرداخت</div>
+                <div class="text-3xl font-black t-heading">{{ order.total_amount|toman }} <span class="text-xs font-normal t-muted">تومان</span></div>
+                <div class="text-[11px] font-mono t-muted">کد پیگیری: {{ order.tracking_code }}</div>
+            </div>
+
+            <p class="text-xs t-body leading-relaxed">
+                می‌توانید هر دو سناریوی واقعی بانک (پرداخت موفق و بازگشت با Verify، یا انصراف و حفظ سبد خرید) را همین الان تست کنید:
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <a href="{% url 'checkout_callback' order.order_code %}?result=success"
+                   class="py-4 px-5 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-500 hover:brightness-110 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition-all">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>پرداخت موفق (تست)</span>
+                </a>
+                <a href="{% url 'checkout_callback' order.order_code %}?result=cancel"
+                   class="py-4 px-5 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-500 font-extrabold text-sm flex items-center justify-center gap-2 transition-all">
+                    <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    <span>انصراف / خطای بانکی</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

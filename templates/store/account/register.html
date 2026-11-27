@@ -1,0 +1,44 @@
+{% extends "store/base.html" %}
+
+{% block title %}ثبت‌نام کاربر جدید{% endblock %}
+
+{% block content %}
+<section class="px-4 md:px-6 py-12">
+    <div class="max-w-md mx-auto glass-bezel rounded-[34px] p-2">
+        <div class="glass-card rounded-[26px] p-7 md:p-9 space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 mx-auto rounded-2xl accent-soft-badge flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-7 h-7"></i>
+                </div>
+                <h1 class="text-2xl font-black t-heading">ساخت حساب کاربری</h1>
+                <p class="text-xs t-muted">فایل‌های خریداری‌شده و اشتراک VIP شما به صورت دائمی در این حساب ذخیره می‌شوند</p>
+            </div>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+
+                {% for field in form %}
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold t-body">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <div class="text-[11px] text-rose-500 font-semibold">{{ field.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl btn-accent font-extrabold text-sm flex items-center justify-center gap-2">
+                    <span>تکمیل ثبت‌نام و ورود</span>
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <div class="pt-4 border-t t-divider text-center text-xs t-muted">
+                قبلاً ثبت‌نام کرده‌ای؟
+                <a href="{% url 'account_login' %}{% if next_url %}?next={{ next_url }}{% endif %}" class="font-extrabold t-accent hover:underline">ورود به حساب</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

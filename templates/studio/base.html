@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}استودیو مدیریت{% endblock %} | پلتفرم طراحی</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { color-scheme: dark; }
+        [x-cloak] { display: none !important; }
+        body { font-family: 'Vazirmatn', sans-serif; background-color: #05060c; overflow-x: hidden; }
+        .glass-panel { background: rgba(15, 19, 34, 0.62); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.10), 0 20px 50px -15px rgba(0, 0, 0, 0.65); }
+        .glass-card { background: linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.11), 0 16px 35px -12px rgba(0, 0, 0, 0.55); transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+        .glass-card:hover { border-color: rgba(165, 180, 252, 0.30); }
+        .ambient-orb { position: fixed; border-radius: 9999px; pointer-events: none; z-index: 0; will-change: transform; }
+        .orb-indigo { background: radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, rgba(99, 102, 241, 0) 70%); }
+        .orb-fuchsia { background: radial-gradient(circle, rgba(217, 70, 239, 0.22) 0%, rgba(217, 70, 239, 0) 70%); }
+        .orb-cyan { background: radial-gradient(circle, rgba(6, 182, 212, 0.18) 0%, rgba(6, 182, 212, 0) 70%); }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100" x-data="{ mobileMenu: false }">
+    <div class="ambient-orb orb-indigo w-[680px] h-[680px] -top-48 -right-40 orb-float"></div>
+    <div class="ambient-orb orb-fuchsia w-[620px] h-[620px] -bottom-40 -left-40 orb-float-slow"></div>
+    <div class="ambient-orb orb-cyan w-[460px] h-[460px] top-1/3 left-1/4 orb-float"></div>
+    <div class="fixed inset-0 pointer-events-none z-0 opacity-[0.035]" style="background-image: linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px); background-size: 48px 48px;"></div>
+
+    {% if messages %}
+    <div class="fixed top-5 left-5 z-50 space-y-2.5 max-w-sm w-full">
+        {% for message in messages %}
+        <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 4500)" x-show="show" x-cloak
+             class="glass-panel rounded-2xl px-4 py-3.5 flex items-center gap-3 text-sm {% if message.tags == 'error' %}border-rose-500/40 text-rose-200{% else %}border-emerald-400/35 text-emerald-200{% endif %}">
+            <i data-lucide="{% if message.tags == 'error' %}alert-circle{% else %}check-circle-2{% endif %}" class="w-5 h-5 shrink-0"></i>
+            <span class="flex-1">{{ message }}</span>
+            <button @click="show = false" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="relative z-10 flex min-h-screen p-3 md:p-5 gap-5">
+        <aside class="hidden lg:flex flex-col w-72 shrink-0 glass-panel rounded-3xl p-5 sticky top-5 h-[calc(100vh-2.5rem)]">
+            <a href="{% url 'studio_dashboard' %}" class="flex items-center gap-3.5 px-2 pb-5 border-b border-white/10">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-cyan-400 p-[1px]">
+                    <div class="w-full h-full rounded-2xl bg-[#0b0e1a] flex items-center justify-center font-black text-indigo-300">خ</div>
+                </div>
+                <div>
+                    <div class="font-extrabold text-base text-white">استودیو خلاق</div>
+                    <div class="text-[11px] text-indigo-300/80">پنل مدیریت یکپارچه</div>
+                </div>
+            </a>
+
+            <nav class="flex-1 overflow-y-auto py-4 space-y-1 text-sm">
+                <a href="{% url 'studio_dashboard' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl {% if active_nav == 'dashboard' %}bg-indigo-500/25 text-white border border-indigo-400/30 font-semibold{% else %}text-slate-300 hover:bg-white/[0.05]{% endif %}"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>پیشخوان و آمار</span></a>
+                <div class="pt-2.5 pb-1 px-4 text-[11px] font-semibold text-slate-500">فروشگاه و بازاریابی</div>
+                <a href="{% url 'studio_products' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl {% if active_nav == 'products' %}bg-indigo-500/25 text-white border border-indigo-400/30 font-semibold{% else %}text-slate-300 hover:bg-white/[0.05]{% endif %}"><i data-lucide="sparkles" class="w-4 h-4"></i><span>قالب‌ها و اسکریپت‌ها</span></a>
+                <a href="{% url 'studio_categories' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl {% if active_nav == 'categories' %}bg-indigo-500/25 text-white border border-indigo-400/30 font-semibold{% else %}text-slate-300 hover:bg-white/[0.05]{% endif %}"><i data-lucide="layers" class="w-4 h-4"></i><span>دسته‌بندی‌ها</span></a>
+                <a href="{% url 'studio_orders' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl {% if active_nav == 'orders' %}bg-indigo-500/25 text-white border border-indigo-400/30 font-semibold{% else %}text-slate-300 hover:bg-white/[0.05]{% endif %}"><i data-lucide="shopping-bag" class="w-4 h-4"></i><span>سفارش‌ها و فروش</span></a>
+                <a href="{% url 'studio_coupons' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl {% if active_nav == 'coupons' %}bg-indigo-500/25 text-white border border-indigo-400/30 font-semibold{% else %}text-slate-300 hover:bg-white/[0.05]{% endif %}"><i data-lucide="ticket-percent" class="w-4 h-4 text-fuchsia-300"></i><span>کدهای تخفیف</span></a>
+                <a href="{% url 'studio_reviews' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl {% if active_nav == 'reviews' %}bg-indigo-500/25 text-white border border-indigo-400/30 font-semibold{% else %}text-slate-300 hover:bg-white/[0.05]{% endif %}"><i data-lucide="message-square-text" class="w-4 h-4 text-emerald-300"></i><span>دیدگاه‌ها و پرسش‌ها</span></a>
+                <div class="pt-2.5 pb-1 px-4 text-[11px] font-semibold text-slate-500">آکادمی، VIP و تست</div>
+                <a href="{% url 'studio_courses' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl {% if active_nav == 'courses' %}bg-indigo-500/25 text-white border border-indigo-400/30 font-semibold{% else %}text-slate-300 hover:bg-white/[0.05]{% endif %}"><i data-lucide="graduation-cap" class="w-4 h-4"></i><span>دوره‌های آموزشی</span></a>
+                <a href="{% url 'studio_articles' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl {% if active_nav == 'articles' %}bg-indigo-500/25 text-white border border-indigo-400/30 font-semibold{% else %}text-slate-300 hover:bg-white/[0.05]{% endif %}"><i data-lucide="newspaper" class="w-4 h-4"></i><span>مقالات گرافیکی</span></a>
+                <a href="{% url 'studio_vip' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl {% if active_nav == 'vip' %}bg-indigo-500/25 text-white border border-indigo-400/30 font-semibold{% else %}text-slate-300 hover:bg-white/[0.05]{% endif %}"><i data-lucide="crown" class="w-4 h-4 text-amber-300"></i><span>اشتراک ویژه (VIP)</span></a>
+                <a href="{% url 'studio_test_customer' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl {% if active_nav == 'test_customer' %}bg-cyan-500/20 text-cyan-200 border border-cyan-400/35 font-semibold{% else %}text-cyan-300 hover:bg-cyan-500/10{% endif %}"><i data-lucide="user-check" class="w-4 h-4"></i><span>حساب تست مشتری</span></a>
+            </nav>
+
+            <div class="pt-4 border-t border-white/10 space-y-2">
+                <a href="{% url 'home' %}" target="_blank" class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-xs text-slate-300">
+                    <span class="flex items-center gap-2"><i data-lucide="globe" class="w-4 h-4 text-cyan-300"></i> مشاهده ویترین سایت</span>
+                    <i data-lucide="arrow-up-left" class="w-3.5 h-3.5"></i>
+                </a>
+                <a href="{% url 'studio_logout' %}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl hover:bg-rose-500/15 text-xs text-rose-300">
+                    <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج ({{ request.user.username }})</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="flex-1 min-w-0 flex flex-col gap-5">
+            <header class="glass-panel rounded-3xl px-5 py-4 flex items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-lg md:text-xl font-extrabold text-white">{% block header_title %}پیشخوان مدیریت{% endblock %}</h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">{% block header_subtitle %}مدیریت کامل فروشگاه، آکادمی و محتوای خلاقانه{% endblock %}</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <a href="{% url 'studio_test_customer' %}" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 text-xs font-bold text-cyan-200"><i data-lucide="eye" class="w-4 h-4"></i><span>تست مشتری</span></a>
+                    <a href="{% url 'studio_product_create' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-l from-indigo-500 to-fuchsia-500 text-xs md:text-sm font-bold text-white"><i data-lucide="plus" class="w-4 h-4"></i><span>محصول جدید</span></a>
+                </div>
+            </header>
+            <main class="flex-1 space-y-5">{% block content %}{% endblock %}</main>
+        </div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            const revealEls = document.querySelectorAll(".gsap-reveal");
+            if (revealEls.length) gsap.fromTo(revealEls, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.04, ease: "power2.out", clearProps: "transform" });
+        });
+    </script>
+</body>
+</html>

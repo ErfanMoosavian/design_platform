@@ -1,0 +1,96 @@
+{% extends "studio/base.html" %}
+
+{% block title %}حساب تست مشتری{% endblock %}
+{% block header_title %}حساب دائمی تست مشتری{% endblock %}
+{% block header_subtitle %}آزمایش دقیق تجربه خریدار، دانلود فایل و عضویت VIP (در لوکال و آنلاین){% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- کارت اصلی ورود سریع و وضعیت -->
+    <div class="lg:col-span-7 glass-panel gsap-reveal rounded-3xl p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/10">
+            <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/35 flex items-center justify-center text-cyan-300">
+                    <i data-lucide="user-check" class="w-7 h-7"></i>
+                </div>
+                <div>
+                    <div class="text-lg font-extrabold text-white font-mono">{{ test_user.username }}</div>
+                    <div class="text-xs text-slate-400 mt-0.5">{{ test_user.email }} • حساب عادی مشتری (بدون دسترسی ادمین)</div>
+                </div>
+            </div>
+            <span class="px-3 py-1.5 rounded-full text-xs font-bold {% if active_sub %}bg-amber-500/20 border border-amber-400/35 text-amber-200{% else %}bg-white/10 text-slate-300{% endif %}">
+                {% if active_sub %}VIP فعال ({{ active_sub.remaining_days }} روز){% else %}کاربر عادی (بدون VIP){% endif %}
+            </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
+                <div class="text-2xl font-black text-indigo-300">{{ purchased_count }}</div>
+                <div class="text-[11px] text-slate-400 mt-1">فایل خریداری‌شده</div>
+            </div>
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
+                <div class="text-2xl font-black text-cyan-300">{{ orders_count }}</div>
+                <div class="text-[11px] text-slate-400 mt-1">تعداد سفارش‌ها</div>
+            </div>
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
+                <div class="text-sm font-black text-emerald-300 mt-1.5">دائمی ✓</div>
+                <div class="text-[11px] text-slate-400 mt-1">فعال در لوکال و آنلاین</div>
+            </div>
+        </div>
+
+        <!-- دکمه ورود آنی یک‌کلیکی -->
+        <form method="post" action="{% url 'studio_impersonate_test_customer' %}">
+            {% csrf_token %}
+            <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-l from-cyan-500 via-indigo-500 to-fuchsia-500 hover:brightness-110 text-sm font-extrabold text-white shadow-xl shadow-indigo-500/25 flex items-center justify-center gap-2.5 transition-all">
+                <i data-lucide="eye" class="w-5 h-5"></i>
+                <span>ورود آنی به سایت به عنوان این مشتری (بدون نیاز به رمز)</span>
+            </button>
+        </form>
+
+        <!-- ابزارهای سریع شبیه‌سازی سناریوها -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <form method="post" action="{% url 'studio_test_customer_toggle_vip' %}">
+                {% csrf_token %}
+                <button type="submit" class="w-full py-3 px-4 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+                    <i data-lucide="crown" class="w-4 h-4"></i>
+                    <span>{% if active_sub %}لغو اشتراک VIP تستی{% else %}فعال‌سازی VIP سی‌روزه تستی{% endif %}</span>
+                </button>
+            </form>
+
+            <form method="post" action="{% url 'studio_test_customer_reset' %}" onsubmit="return confirm('همه سفارش‌ها و اشتراک حساب تست پاک شوند تا از صفر تست کنید؟');">
+                {% csrf_token %}
+                <button type="submit" class="w-full py-3 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>پاکسازی سفارش‌های تست (شروع از صفر)</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ستون امنیت و ورود دستی از گوشی/مرورگر دیگر -->
+    <div class="lg:col-span-5 space-y-5">
+        <div class="glass-panel gsap-reveal rounded-3xl p-6 space-y-4">
+            <h2 class="font-bold text-base text-white flex items-center gap-2 pb-3 border-b border-white/10">
+                <i data-lucide="shield-alert" class="w-5 h-5 text-amber-400"></i>
+                تغییر رمز عبور (مهم برای حالت آنلاین)
+            </h2>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                می‌توانی هر زمان از گوشی یا مرورگر ناشناس در <span class="font-mono text-cyan-300">/account/login/</span> با نام کاربری <strong class="font-mono text-white">{{ test_user.username }}</strong> وارد شوی.
+                پیش از آنلاین کردن سایت حتماً یک رمز اختصاصی و قوی اینجا ثبت کن تا کاربران عادی نتوانند وارد حساب تست شوند.
+            </p>
+            <div class="rounded-xl bg-white/[0.04] border border-white/10 p-3 text-xs text-slate-300">
+                رمز اولیه پیش‌فرض: <span class="font-mono font-bold text-amber-300">{{ default_password_hint }}</span>
+            </div>
+            <form method="post" action="{% url 'studio_test_customer_password' %}" class="space-y-3">
+                {% csrf_token %}
+                <input type="password" name="new_password" required minlength="8" dir="ltr"
+                       placeholder="رمز عبور جدید (حداقل ۸ کاراکتر)"
+                       class="w-full rounded-xl bg-white/[0.05] border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400/70">
+                <button type="submit" class="w-full py-3 rounded-2xl bg-white/10 hover:bg-indigo-500/30 border border-white/15 text-xs font-bold text-white transition-all">
+                    ذخیره رمز عبور جدید
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

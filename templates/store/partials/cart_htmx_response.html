@@ -1,0 +1,8 @@
+{% include "store/partials/cart_shell.html" %}
+<span id="header-cart-badge" hx-swap-oob="true"
+      class="{% if cart_summary.count > 0 %}min-w-[20px] h-5 px-1.5 rounded-full btn-accent text-[11px] font-black flex items-center justify-center{% else %}hidden{% endif %}">
+    {{ cart_summary.count }}
+</span>
+{% if toast_message %}
+<div class="hidden" data-htmx-toast="{{ toast_message }}"></div>
+{% endif %}

@@ -1,0 +1,30 @@
+{% extends "studio/base.html" %}
+{% load studio_tags %}
+{% block title %}دیدگاه‌ها و پرسش‌ها{% endblock %}
+{% block header_title %}مدیریت دیدگاه‌ها و پاسخ به مشتریان{% endblock %}
+{% block header_subtitle %}پاسخ سریع به سوالات فنی زیر محصولات{% endblock %}
+{% block content %}
+<div class="space-y-4">
+    {% for r in reviews %}
+    <div class="glass-panel rounded-3xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <span class="font-bold text-white">{{ r.user.username }}</span>
+                <span class="text-xs text-indigo-300 mx-2">در {{ r.product.title }}</span>
+                {% if r.is_verified_buyer %}<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px]">خریدار تاییدشده</span>{% endif %}
+            </div>
+            <span class="text-xs text-amber-300">★ {{ r.rating }}/5 • {{ r.created_at|jalali }}</span>
+        </div>
+        <p class="text-sm text-slate-300">{{ r.comment }}</p>
+        <form method="post" action="{% url 'studio_review_reply' r.pk %}" class="flex flex-col sm:flex-row gap-2">
+            {% csrf_token %}
+            <input type="text" name="admin_reply" value="{{ r.admin_reply }}" placeholder="پاسخ استودیو را اینجا بنویسید..."
+                   class="flex-1 rounded-xl bg-white/[0.05] border border-white/10 px-4 py-2.5 text-xs text-white">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-500 text-xs font-bold text-white">ثبت پاسخ</button>
+        </form>
+    </div>
+    {% empty %}
+    <div class="glass-panel rounded-3xl p-12 text-center text-xs text-slate-400">هنوز دیدگاهی ثبت نشده است.</div>
+    {% endfor %}
+</div>
+{% endblock %}

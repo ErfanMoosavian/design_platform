@@ -1,0 +1,67 @@
+{% extends "studio/base.html" %}
+{% load studio_tags %}
+
+{% block title %}{{ section_title }}{% endblock %}
+{% block header_title %}{{ section_title }}{% endblock %}
+{% block header_subtitle %}{{ section_subtitle }}{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <form method="post" enctype="multipart/form-data" class="glass-panel gsap-reveal rounded-3xl p-6 space-y-4 h-fit">
+        {% csrf_token %}
+        <h2 class="font-bold text-base text-white flex items-center gap-2 pb-3 border-b border-white/10">
+            <i data-lucide="{{ section_icon }}" class="w-5 h-5 text-fuchsia-400"></i>
+            ثبت مورد جدید
+        </h2>
+        <div class="space-y-3">
+            {% for field in form %}
+            <div class="space-y-1">
+                {% if field.field.widget.input_type == "checkbox" %}
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer text-xs text-slate-200">
+                    {{ field }} <span>{{ field.label }}</span>
+                </label>
+                {% else %}
+                <label class="text-xs text-slate-300">{{ field.label }}</label>
+                {{ field }}
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-l from-indigo-500 to-fuchsia-500 hover:brightness-110 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition-all">
+            ذخیره و انتشار
+        </button>
+    </form>
+
+    <div class="lg:col-span-2 space-y-3">
+        {% for item in items %}
+        <div class="glass-card gsap-reveal rounded-3xl p-5 flex items-center justify-between gap-4">
+            <div class="space-y-1 min-w-0">
+                <div class="font-bold text-sm text-white truncate">
+                    {% if hub_type == "vip" %}{{ item.name }}{% else %}{{ item.title }}{% endif %}
+                </div>
+                <div class="text-xs text-slate-400 line-clamp-1">
+                    {% if hub_type == "articles" %}
+                        زمان مطالعه: {{ item.reading_time }} دقیقه • {{ item.summary }}
+                    {% elif hub_type == "courses" %}
+                        سطح: {{ item.get_level_display }} • {{ item.price|toman }} تومان
+                    {% else %}
+                        مدت اعتبار: {{ item.duration_days }} روز • {{ item.price|toman }} تومان
+                    {% endif %}
+                </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-[11px] bg-indigo-500/20 border border-indigo-400/25 text-indigo-200 shrink-0">
+                ثبت شده
+            </span>
+        </div>
+        {% empty %}
+        <div class="glass-panel gsap-reveal rounded-3xl p-12 text-center space-y-3">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-fuchsia-500/15 flex items-center justify-center text-fuchsia-300">
+                <i data-lucide="{{ section_icon }}" class="w-7 h-7"></i>
+            </div>
+            <div class="font-bold text-white">هنوز موردی در این بخش ثبت نشده</div>
+            <p class="text-xs text-slate-400">از فرم کنار صفحه می‌توانی همین الان اولین مورد را ثبت کنی.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

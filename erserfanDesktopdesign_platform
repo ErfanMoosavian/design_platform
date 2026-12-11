@@ -1,0 +1,81 @@
+[33mcommit 61f46acfb4db1953063a103280fb05f507bdbe0d[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m
+Author: ErfanMoosavian <erfan0007@gmail.com>
+Date:   Fri Nov 27 04:06:56 2026 +0330
+
+    Update project and add README setup guide
+
+ .gitignore                                         |  11 [32m+[m
+ .vscode/launch.json                                |  21 [32m++[m
+ ARCHITECTURE.md                                    |  23 [32m++[m
+ config/__init__.py                                 |   0
+ config/asgi.py                                     |  16 [32m+[m
+ config/settings.py                                 | 131 [32m+++++++[m
+ config/urls.py                                     |  20 [32m++[m
+ config/wsgi.py                                     |  16 [32m+[m
+ manage.py                                          |  22 [32m++[m
+ run.py                                             |  41 [32m+++[m
+ setup_project.py                                   |  56 [32m+++[m
+ static/css/admin_rtl.css                           |  19 [32m+[m
+ static/css/theme.css                               | 328 [32m+++++++++++++++++[m
+ store/__init__.py                                  |   0
+ store/admin.py                                     | 137 [32m+++++++[m
+ store/apps.py                                      |   7 [32m+[m
+ store/context_processors.py                        |  24 [32m++[m
+ store/forms.py                                     | 266 [32m++++++++++++++[m
+ store/management/__init__.py                       |   0
+ store/management/commands/__init__.py              |   0
+ store/management/commands/ensure_test_customer.py  |  20 [32m++[m
+ store/migrations/0001_initial.py                   | 193 [32m++++++++++[m
+ ..._order_authority_order_gateway_name_and_more.py |  74 [32m++++[m
+ store/migrations/0003_wallet_wallettransaction.py  |  46 [32m+++[m
+ store/migrations/__init__.py                       |   0
+ store/models.py                                    | 400 [32m+++++++++++++++++++++[m
+ store/services/__init__.py                         |   0
+ store/services/access.py                           | 130 [32m+++++++[m
+ store/services/cart.py                             | 144 [32m++++++++[m
+ store/services/coupon.py                           |  55 [32m+++[m
+ store/services/coupons.py                          |  36 [32m++[m
+ store/services/payment.py                          |  92 [32m+++++[m
+ store/services/test_account.py                     |  44 [32m+++[m
+ store/services/wallet.py                           |  67 [32m++++[m
+ store/templatetags/__init__.py                     |   0
+ store/templatetags/studio_tags.py                  |  44 [32m+++[m
+ store/tests.py                                     |   3 [32m+[m
+ store/urls.py                                      |  61 [32m++++[m
+ store/views/__init__.py                            |   0
+ store/views/account.py                             | 132 [32m+++++++[m
+ store/views/checkout.py                            | 212 [32m+++++++++++[m
+ store/views/shop.py                                | 202 [32m+++++++++++[m
+ store/views/studio.py                              | 361 [32m+++++++++++++++++++[m
+ store/views/testing.py                             | 111 [32m++++++[m
+ templates/store/account/dashboard.html             | 203 [32m+++++++++++[m
+ templates/store/account/login.html                 |  46 [32m+++[m
+ templates/store/account/register.html              |  44 [32m+++[m
+ templates/store/article_detail.html                |  28 [32m++[m
+ templates/store/articles_list.html                 |  40 [32m+++[m
+ templates/store/base.html                          | 328 [32m+++++++++++++++++[m
+ templates/store/catalog.html                       |  60 [32m++++[m
+ templates/store/checkout/checkout.html             | 138 [32m+++++++[m
+ templates/store/checkout/receipt.html              |  82 [32m+++++[m
+ templates/store/checkout/sandbox_gateway.html      |  45 [32m+++[m
+ templates/store/courses_list.html                  |  43 [32m+++[m
+ templates/store/home.html                          | 353 [32m++++++++++++++++++[m
+ templates/store/partials/cart_htmx_response.html   |   8 [32m+[m
+ templates/store/partials/cart_shell.html           | 157 [32m++++++++[m
+ templates/store/partials/product_grid.html         | 120 [32m+++++++[m
+ templates/store/partials/wishlist_btn.html         |  14 [32m+[m
+ templates/store/product_detail.html                | 279 [32m++++++++++++++[m
+ templates/store/temp_home.html                     |  56 [32m+++[m
+ templates/store/vip_plans.html                     |  49 [32m+++[m
+ templates/studio/base.html                         | 107 [32m++++++[m
+ templates/studio/categories.html                   |  66 [32m++++[m
+ templates/studio/content_hub.html                  |  67 [32m++++[m
+ templates/studio/coupons.html                      |  39 [32m++[m
+ templates/studio/dashboard.html                    | 126 [32m+++++++[m
+ templates/studio/login.html                        |  96 [32m+++++[m
+ templates/studio/orders.html                       |  47 [32m+++[m
+ templates/studio/product_form.html                 | 138 [32m+++++++[m
+ templates/studio/products.html                     | 102 [32m++++++[m
+ templates/studio/reviews.html                      |  30 [32m++[m
+ templates/studio/test_customer.html                |  96 [32m+++++[m
+ 74 files changed, 6572 insertions(+)
